@@ -364,7 +364,7 @@ export class WseClient {
 
     const rp_wrap = async () => {
       const result = await procedure(payload)
-      reply(this.protocol.pack({ type: this.protocol.internal_types.response, payload: result, stamp }))
+      reply(this.protocol.pack({ type: this.protocol.internal_types.response, payload: result, stamp, rp: type }))
     }
 
     rp_wrap().catch(err => {

@@ -195,3 +195,36 @@ test('a non-JSON protocol carries a thrown WseError code and details', async t =
   assert.equal(err.code, 'CUSTOM')
   assert.deepEqual(err.details, { field: 1, rp: 'boom' })
 })
+
+test('pack() of a response is given the procedure it answers, on both sides', async t => {
+  const h = harness(t)
+
+  class RecordingProtocol extends WseJSON {
+    constructor () {
+      super()
+      this.answered = []
+    }
+
+    pack (message) {
+      if (message.type === this.internal_types.response) this.answered.push(message.rp)
+      return super.pack(message)
+    }
+  }
+
+  const server_protocol = new RecordingProtocol()
+  const client_protocol = new RecordingProtocol()
+  const { server, url } = await h.server({ protocol: server_protocol })
+  const client = h.client(url, { protocol: client_protocol })
+
+  server.register('on-server', () => 1)
+  client.register('on-client', () => 2)
+
+  const conn = onceSignal(server.connected)
+  await client.connect(SECRET)
+  const [ connection ] = await conn
+
+  assert.equal(await client.call('on-server'), 1)
+  assert.equal(await connection.call('on-client'), 2)
+  assert.deepEqual(server_protocol.answered, [ 'on-server' ])
+  assert.deepEqual(client_protocol.answered, [ 'on-client' ])
+})

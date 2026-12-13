@@ -671,6 +671,7 @@ export class WseServer {
             type: this.protocol.internal_types.response,
             payload: result,
             stamp: stamp,
+            rp: type,
           }),
       )
     }

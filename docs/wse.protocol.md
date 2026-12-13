@@ -76,6 +76,8 @@ The contract `WseServer` and `WseClient` rely on:
 - `stamp` round-trips as given; a truthy `stamp` marks a call or a response.
 - `hi` carries `{ identity, meta }`; an error response carries a plain `{ code, details }`.
 - RPC responses are typed `internal_types.response` / `response_error`, not by the procedure name.
+- `pack()` of a response is also given `rp`, the name of the procedure it answers, so a protocol may pack an answer
+  by its procedure; the receiving side matches it to its call by `stamp` alone.
 
 ```javascript
 class MixedProtocol {

@@ -328,7 +328,7 @@ export class WseGate {
 
     const run = async () => {
       const result = await procedure(client, payload)
-      this._reply(cid, conn_id, stamp, this.protocol.pack({ type: this.protocol.internal_types.response, payload: result, stamp }))
+      this._reply(cid, conn_id, stamp, this.protocol.pack({ type: this.protocol.internal_types.response, payload: result, stamp, rp }))
     }
 
     run().catch(err => {

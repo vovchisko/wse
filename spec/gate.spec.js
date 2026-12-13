@@ -943,3 +943,26 @@ test('frames of one batch count against maxBuffered from where the socket stood 
   await until(() => got.length === 3, 'all three frames')
   assert.ok(server.clients.has('U1'), 'dropped for frames of its own batch')
 })
+
+test('pack() of a gate response is given the procedure it answers', async t => {
+  class RecordingJSON extends WseJSON {
+    constructor () {
+      super()
+      this.answered = []
+    }
+
+    pack (message) {
+      if (message.type === this.internal_types.response) this.answered.push(message.rp)
+      return super.pack(message)
+    }
+  }
+
+  const protocol = new RecordingJSON()
+  const { gate, join } = await setup(t, { gate: { protocol } })
+  gate.register('add', (client, { a, b }) => a + b)
+
+  const client = await join('U1')
+
+  assert.equal(await client.call('add', { a: 2, b: 3 }), 5)
+  assert.deepEqual(protocol.answered, [ 'add' ])
+})
